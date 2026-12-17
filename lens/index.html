@@ -248,7 +248,11 @@ function brain(){const svg=document.getElementById('brain');const W=Math.max(svg
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s}
 new ResizeObserver(()=>brain()).observe(document.getElementById('brain'));new ResizeObserver(()=>lines()).observe(document.querySelector('.flowwrap'));
 
-const FILES=[['2-1','제2권 2-1장 RGP 피팅 (시험판 2판, 줄글, Word)','https://drive.google.com/file/d/1mMLG2OX0b5c9-epV5m5XlCvrf7dbS2fL/view','검토 대기'],
+const FILES=[['2-1','제2권 2-1장 RGP 피팅 (시험판 2.4판, 줄글, Word)','https://drive.google.com/file/d/1oCl9BfpKdD-NijT_ilxvSZQX7S2q0_hM/view','검토 대기'],
+ ['연구','연구 제안 001 — RGP 첫 착용 불편감과 적응 실패 예측 인자 (구글 문서)','https://docs.google.com/document/d/1OuknY5A8A-Xu6e4OrKu1ZwhtoiYB2GmqD_MkVT1_Uzc/edit','검토 대기'],
+ ['연구','09_연구제안 폴더 (새 제안서가 쌓이는 곳)','https://drive.google.com/drive/folders/1VprH65SiyG0D1Q8yKrEUV_AVulcKWJgz',''],
+ ['리뷰','10_리뷰논문초안 폴더 (R-001 초안 작성 예정)','https://drive.google.com/drive/folders/1WJYcWDRSRH7l76gqxFux6U2SsxgORT06','준비 중'],
+ ['교재','05_교재 폴더 (모든 장의 Word 파일)','https://drive.google.com/drive/folders/1mBkuMl7P9WrJsdh0ZqgbBsfREzjvQTOJ',''],
  ['관제','LENS-Writer 관제판 (구글 시트)','https://docs.google.com/spreadsheets/d/101VsGFZO1xIYI6C4aNTrKHbwaLFxI6LS8bFJEF2eLVg/edit','실시간'],
  ['폴더','콘택트렌즈학 교재 (드라이브 폴더)','https://drive.google.com/drive/folders/1BlPBymX3lkkLi-7Xm91QbeIhRjiTlTfO','']];
 function nextRun(){const now=Date.now();const k=new Date(now+9*3600e3);let t=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate(),5,13)-9*3600e3;if(t<=now)t+=86400e3;return t}
