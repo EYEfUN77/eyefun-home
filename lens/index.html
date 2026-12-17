@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LENS-Writer 관측소</title>
+<meta name="claude:search" content="콘택트렌즈학 교재 집필 진행 상황을 한 화면에 보여 주는 관측소 대시보드. 장마다 여섯 단계 검증 관문의 진행, 근거·그림·예상문제 검증 수, 연구 제안과 리뷰 논문, 결정 대기와 최근 작업을 구글 시트에서 실시간으로 읽어 보여 줌. 종이 검사지 느낌의 밝은 화면에 코발트 청색과 형광 초록을 씀.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#10141c);--card:light-dark(#fffdf8,#171d28);--ink:light-dark(#1d2a33,#e9edf3);--mut:light-dark(#5f6a74,#9aa6b4);--line:light-dark(#e2dacb,#2a3342);--co:light-dark(#2340a8,#8ea6ff);--fl:light-dark(#1f9d5c,#4cd68e);--am:light-dark(#c06d0c,#ffb04a);--wait:light-dark(#e6e0d4,#2c3443);--rule:light-dark(rgba(35,64,168,.05),rgba(142,166,255,.05))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) repeating-linear-gradient(0deg,transparent 0 31px,var(--rule) 31px 32px);color:var(--ink);font:16px/1.55 'Pretendard Variable',Pretendard,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:16px;margin-bottom:22px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:4px 0 0}
+.brand{font-weight:800;color:var(--co);font-size:15px}
+.meta{font-size:13px;color:var(--mut);text-align:end}
+.meta b{color:var(--ink)}
+#live{display:inline-block;padding:2px 9px;border-radius:99px;font-weight:700;font-size:12px;background:var(--wait)}
+#live.on{background:var(--fl);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:22px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+h2{font-size:17px;font-weight:800;margin:0 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--fl);flex:none}
+.note{font-size:13px;color:var(--mut);margin:-6px 0 12px}
+.gates{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gate{border:1px solid var(--line);border-radius:14px;padding:12px;background:light-dark(#fff,#1b2230)}
+.gate .n{font-size:12px;font-weight:800;color:var(--co)}
+.gate .t{font-size:14px;font-weight:700;margin-top:2px}
+.gate .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:6px}
+.gate .v small{font-size:13px;color:var(--mut);font-weight:500}
+.bar{height:6px;border-radius:3px;background:var(--wait);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--fl)}
+.vol{font-size:14px;font-weight:800;color:var(--co);margin:14px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tile{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:light-dark(#fff,#1b2230);cursor:pointer;text-align:start;font:inherit;color:inherit;min-height:74px}
+.tile:focus-visible{outline:3px solid var(--co)}
+.tile.on{border-color:var(--co);box-shadow:0 0 0 3px light-dark(rgba(35,64,168,.12),rgba(142,166,255,.18))}
+.tile svg{flex:none}
+.no{font-weight:800;font-size:15px}.tt{font-size:13px;line-height:1.3;word-break:keep-all}.gx{font-size:12px;color:var(--mut)}
+.legend{font-size:12px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap;font-weight:500}
+.legend i{display:inline-block;width:16px;height:6px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
+#detail{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;font-size:14px}
+#detail ol{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0;list-style:none;margin:8px 0}
+@media(max-width:700px){#detail ol{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#detail li{border-radius:8px;padding:6px;text-align:center;font-size:12px;background:var(--wait)}
+.verify ol{margin:0;padding-inline-start:1.2em}
+.verify li{margin:0 0 8px;font-size:15px}
+.verify li b{color:var(--co)}
+ul.rows{list-style:none;padding:0;margin:0}
+ul.rows li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.pid{font-size:12px;font-weight:800;color:var(--co)}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;font-weight:700;background:var(--wait);white-space:nowrap}
+.tag.ok{background:light-dark(#dff3e8,#1d3b2b);color:var(--fl)}
+.tag.wait{background:light-dark(#fde8d0,#3e2c16);color:var(--am)}
+.big{font-size:48px;font-weight:800;line-height:1;color:var(--am)}
+.log li{grid-template-columns:84px minmax(0,1fr) auto}
+.empty{color:var(--mut);font-size:14px}
+ul.rows li.empty{display:block}
+.daily{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dc{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:light-dark(#fff,#1b2230);font-size:13px}
+.dc b{font-size:14px}.dc .nw{float:right;font-weight:800;color:var(--fl)}.dc .nw.z{color:var(--mut);font-weight:600}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;margin-bottom:12px;font-size:14px}
+.next .cd{font-size:30px;font-weight:800;color:var(--co);font-variant-numeric:tabular-nums}
+.files a{color:var(--co);font-weight:700}
+footer{margin-top:22px;font-size:13px;color:var(--mut)}
+footer a{color:var(--co)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.flowsec{margin-bottom:22px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch}
+@media(max-width:820px){.flow{grid-template-columns:minmax(0,1fr)}}
+.fcol{display:flex;flex-direction:column;gap:8px;position:relative;padding:0 18px}
+.fcol+.fcol::before{content:"";position:absolute;left:-2px;top:50%;width:22px;height:4px;margin-top:-2px;background:linear-gradient(90deg,var(--co) 50%,transparent 0) 0 0/12px 4px repeat-x;animation:mv 1s linear infinite}
+@media(max-width:820px){.fcol{padding:10px 0}.fcol+.fcol::before{left:50%;top:-6px;width:4px;height:14px;background:linear-gradient(180deg,var(--co) 50%,transparent 0) 0 0/4px 8px repeat-y}}
+@keyframes mv{to{background-position:12px 0}}
+.fh{font-size:13px;font-weight:800;color:var(--co)}
+.node{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:light-dark(#fff,#1b2230);position:relative;overflow:hidden}
+.node b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+.node span{font-size:13px;color:var(--mut)}
+.node.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%{box-shadow:0 0 0 0 var(--fl);background:light-dark(#dff3e8,#1d3b2b)}100%{box-shadow:0 0 0 8px transparent}}
+.dot{position:absolute;bottom:0;left:0;height:3px;background:var(--fl);animation:run 2.4s linear infinite}
+@keyframes run{from{left:-30%;width:30%}to{left:100%;width:30%}}
+.feed{list-style:none;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#eef1fb,#1a2133);font-size:14px;display:grid;gap:4px}
+.feed li b{color:var(--co);margin-inline-end:6px;font-variant-numeric:tabular-nums}
+#brain{width:100%;height:420px;display:block}
+#brain text{font-family:inherit;fill:var(--ink)}
+.pulse{animation:pu 2.8s ease-in-out infinite}
+@keyframes pu{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.fcol+.fcol::before,.dot,.pulse,.node.flash{animation:none}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="brand">LENS-Writer</div><h1>콘택트렌즈학 교재·연구 자동 집필 시스템</h1></div>
+ <div class="meta">교재 2권 18장 · 연구 제안 · 리뷰 논문<br>자료: LENS-Writer 관제판(구글 시트) · <span id="live">기록본</span><br>기준 시각 <b id="stamp"></b></div>
+</header>
+<section class="flowsec">
+ <h2>정보 흐름도 <span class="tag" id="clock"></span></h2>
+ <p class="note">자료가 어디서 들어와 어떤 검증을 거쳐 교재와 연구로 나가는지 보여 줌. 숫자가 바뀐 칸은 초록으로 깜박임.</p>
+ <div class="flow" id="flow"></div>
+ <ul class="feed" id="feed"></ul>
+</section>
+<div class="grid">
+ <div class="col">
+  <section>
+   <h2>검증 관문 현황</h2>
+   <p class="note">본문에는 모든 관문을 통과한 자료만 들어감.</p>
+   <div class="gates" id="gates"></div>
+  </section>
+  <section>
+   <h2>매일 자동 논문 검색 <span class="tag" id="dstate"></span></h2>
+   <p class="note">매일 오전 5시 13분(한국 시간)에 장별 검색식으로 PubMed를 검색함. 새 논문은 논문 대장에, 교재 보완안은 숫자 대조를 거쳐 개정 제안에 올라감.</p>
+   <div class="next"><span>다음 자동 검색까지</span><span class="cd" id="cd"></span><span class="gx" id="lastrun"></span></div>
+   <div class="daily" id="daily"></div>
+  </section>
+  <section>
+   <h2>장별 진행 <span class="legend"><span><i style="background:var(--fl)"></i>완료</span><span><i style="background:var(--co)"></i>진행·검증</span><span><i style="background:var(--am)"></i>교수 검토 대기</span><span><i style="background:var(--wait)"></i>대기</span></span></h2>
+   <p class="note">렌즈 고리 6조각 = ① 수집 ② 근거 ③ 그림 ④ 예상문제 ⑤ 초안 ⑥ 교수 검토 (12시부터 시계 방향). 장을 누르면 세부 내용이 보임.</p>
+   <div id="tiles"></div>
+   <div id="detail"></div>
+  </section>
+  <section>
+   <h2>두뇌: 지금 알고 있는 지식</h2>
+   <p class="note">가운데는 시스템, 바깥 고리는 검증을 통과한 근거의 주제. 원이 클수록 근거가 많음. 안쪽 고리는 지식의 출처.</p>
+   <svg id="brain" role="img" aria-label="주제별 근거 지식 지도"></svg>
+  </section>
+  <section class="verify">
+   <h2>없는 말을 막는 검증 절차</h2>
+   <ol>
+    <li><b>출처 먼저</b> — 교재 원서와 논문에서 사실을 뽑아 근거표에 쪽수·PMID와 함께 적음. 근거표에 없는 내용은 본문에 쓰지 않음.</li>
+    <li><b>2차 대조</b> — 근거를 뽑은 작업과 따로, 다른 작업자가 원문을 다시 열어 방향·수치·단위·쪽수를 맞춰 봄.</li>
+    <li><b>문장–근거 연결</b> — 본문의 문장마다 근거 번호를 달고, 번호 없는 사실 문장을 자동으로 찾아냄.</li>
+    <li><b>숫자 자동 대조</b> — 본문에 나온 숫자를 하나씩 근거표·초록 원문과 기계적으로 맞춰 보고, 없으면 멈춤.</li>
+    <li><b>독립 검토</b> — 완성된 장을 처음 보는 검토자가 근거표만 들고 문장 단위로 다시 확인함.</li>
+    <li><b>초록 표시</b> — 논문 원문 대신 초록만 본 내용은 「초록 기반」으로 표시함.</li>
+    <li><b>교수 승인</b> — 승인 전에는 시험판, 승인 뒤 확정. 이전 판은 지우지 않고 보관함.</li>
+   </ol>
+  </section>
+ </div>
+ <div class="col">
+  <section><h2>교수님 결정 대기</h2><div id="decN"></div><ul class="rows" id="dec"></ul></section>
+  <section><h2>개정 제안 <span class="gx">새 논문 → 교재 보완안</span></h2><ul class="rows" id="upd"></ul></section>
+  <section class="files"><h2>교재 파일</h2><ul class="rows" id="files"></ul></section>
+  <section><h2>연구 제안</h2><ul class="rows" id="res"></ul></section>
+  <section><h2>리뷰 논문 초안</h2><ul class="rows" id="rev"></ul></section>
+  <section><h2>최근 작업</h2><ul class="rows log" id="log"></ul></section>
+ </div>
+</div>
+<footer>숫자는 구글 시트 「LENS-Writer 관제판」에서 읽어 옴. 시트에 연결되지 않으면 마지막 기록본을 보여 줌. <a href="https://docs.google.com/spreadsheets/d/101VsGFZO1xIYI6C4aNTrKHbwaLFxI6LS8bFJEF2eLVg/edit">관제판 시트 열기</a></footer>
+</main>
+<script id="snap" type="application/json">{"상황판": [["전체 장", "18"], ["초안 완료 장", "1"], ["교수 검토 완료 장", "0"], ["논문 대장 등록", "20"], ["근거 항목", "113"], ["근거 2차 대조 통과", "102"], ["그림", "8"], ["그림 검증 통과", "7"], ["예상문제", "12"], ["예상문제 2차 검토 통과", "12"], ["교수님 결정 대기", "0"], ["기출 분류 문항(제32~38회)", "217"]], "장별": [["제1권 기초", "1-1", "역사와 발달", "0", "대기", "대기", "대기", "대기", "대기", "대기"], ["제1권 기초", "1-2", "전안부 구조와 생리", "15", "대기", "대기", "대기", "대기", "대기", "대기"], ["제1권 기초", "1-3", "전안부 검사와 예비검사", "23", "대기", "대기", "대기", "대기", "대기", "대기"], ["제1권 기초", "1-4", "재질과 물성", "20", "대기", "대기", "대기", "대기", "대기", "대기"], ["제1권 기초", "1-5", "분류와 제조법", "2", "대기", "대기", "대기", "대기", "대기", "대기"], ["제1권 기초", "1-6", "변수와 디자인, 측정", "8", "대기", "대기", "대기", "대기", "대기", "대기"], ["제1권 기초", "1-7", "콘택트렌즈 광학", "36", "대기", "대기", "대기", "대기", "대기", "대기"], ["제1권 기초", "1-8", "소프트렌즈 피팅과 평가", "18", "대기", "대기", "대기", "대기", "대기", "대기"], ["제1권 기초", "1-9", "착용 방식과 교체 주기", "0", "대기", "대기", "대기", "대기", "대기", "대기"], ["제1권 기초", "1-10", "관리용품과 착용자 교육", "22", "대기", "대기", "대기", "대기", "대기", "대기"], ["제2권 심화", "2-1", "하드(RGP) 피팅과 평가", "26", "완료", "완료", "완료", "완료", "완료", "검토 대기", "시험판 초안 완성(12-17). 근거 82개 2차 대조, 그림 7개 점검 통과, 예상문제 12문항", "교수님 검토 → 줄글로 다시 쓰기"], ["제2권 심화", "2-2", "토릭 렌즈", "10", "대기", "대기", "대기", "대기", "대기", "대기"], ["제2권 심화", "2-3", "노안 교정용 렌즈", "5", "대기", "대기", "대기", "대기", "대기", "대기"], ["제2권 심화", "2-4", "역기하·OK·근시 억제", "2", "대기", "대기", "대기", "대기", "대기", "대기"], ["제2권 심화", "2-5", "원추각막·공막·특수 렌즈", "2", "대기", "대기", "대기", "대기", "대기", "대기"], ["제2권 심화", "2-6", "전안부 변화와 합병증", "20", "대기", "대기", "대기", "대기", "대기", "대기"], ["제2권 심화", "2-7", "문제점 해결과 정기검사", "8", "대기", "대기", "대기", "대기", "대기", "대기"], ["제2권 심화", "2-8", "건조안·불편감·디지털", "0", "대기", "대기", "대기", "대기", "대기", "대기"]], "결정": [["D-01", "목차 3차안(2권 18장) 확정", "", "승인(12-17)", "높음"]], "연구": [["P-001", "2026-12-17", "RGP 첫 착용 불편감과 4주 적응 실패의 예측 인자", "2-1", "전향적 코호트(4주)", "RGP 처음 착용하는 대학생 60명", "", "", "", "", "승인(12-17)", "승인"]], "리뷰": [["R-001", "2026-12-17", "RGP 콘택트렌즈 적응과 초기 불편감: 예측 인자와 중재 방법", "체계적 문헌고찰 또는 범위 고찰", "", "", "주제 승인 → 문헌 검색 예정", "", "", "진행 예정", "주제 승인(12-17)"]], "기록": [["2026-12-17", "초안", "2-1장 시험판 작성 → 05_교재", "교수 검토 대기"], ["2026-12-17", "예상문제", "블라인드 풀이 12/12 정답 일치, 해설 오류 2건 수정", "완료"], ["2026-12-17", "근거 검증", "교재 근거 82개 2차 대조: 통과 75, 수정 7, 불일치 0", "완료"], ["2026-12-17 20:55", "관측소", "LENS-Writer 관측소 웹 화면 생성(구글 시트 실시간 연동)", "완료"], ["2026-12-17 21:10", "줄글 집필", "2-1장을 개조식에서 교재 줄글 문체로 다시 씀", "완료"], ["2026-12-17 21:30", "자동 검증", "본문 숫자 230개 근거 대조(불일치 0, 설명된 예외 14)", "완료"], ["2026-12-17 21:32", "독립 검토", "처음 보는 검토자가 줄글판 문장 단위 검증 시작", "완료"], ["2026-12-17 21:40", "독립 검토", "줄글판 문장 단위 검증 완료: 지적 25건(상 1, 중 8, 하 16), 계산 오류 0", "완료"], ["2026-12-17 21:55", "수정 반영", "25건 모두 반영. 숫자 자동 대조 다시 통과, 인용 불일치 0", "완료"], ["2026-12-17 22:00", "워드 교재", "2-1장 시험판 2판(줄글) .docx 저장, 1판은 07_이전판으로", "완료"], ["2026-12-17 22:05", "매일 자동화", "장별 검색식 18개, 개정 제안 탭, 매일 작업 지침 저장", "완료"]], "시각": "2026-12-17 22:20 기록본", "근거": [["2-1-T001", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과(수정 반영: 검열구 10~12mm면 lid attachment 대개 가능(67쪽 시작, 68쪽 계속))"], ["2-1-T002", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과"], ["2-1-T003", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과"], ["2-1-T004", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과"], ["2-1-T005", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과"], ["2-1-T006", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과"], ["2-1-T007", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과"], ["2-1-T008", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과"], ["2-1-T009", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과"], ["2-1-T010", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과"], ["2-1-T011", "2-1", "피팅 방식·직경", "", "교재", "", "", "", "완료", "통과(수정 반영: 경성렌즈 전체직경 8~10mm(소프트 12~15mm), 경성 광학부 평균 7~8.5mm)"], ["2-1-T012", "2-1", "BCR 선택", "", "교재", "", "", "", "완료", "통과"], ["2-1-T013", "2-1", "BCR 선택", "", "교재", "", "", "", "완료", "통과"], ["2-1-T014", "2-1", "BCR 선택", "", "교재", "", "", "", "완료", "통과"], ["2-1-T015", "2-1", "BCR 선택", "", "교재", "", "", "", "완료", "통과"], ["2-1-T016", "2-1", "BCR 선택", "", "교재", "", "", "", "완료", "통과"], ["2-1-T017", "2-1", "BCR 선택", "", "교재", "", "", "", "완료", "통과"], ["2-1-T018", "2-1", "BCR 선택", "", "교재", "", "", "", "완료", "통과"], ["2-1-T019", "2-1", "BCR 선택", "", "교재", "", "", "", "완료", "통과"], ["2-1-T020", "2-1", "BCR 선택", "", "교재", "", "", "", "완료", "통과"], ["2-1-T021", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T022", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T023", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T024", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과(수정 반영: 난시 1D 초과 각막은 가파른 경선 과다 고임으로 나비넥타이·아령형 패턴(직난시 한정 아님))"], ["2-1-T025", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T026", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T027", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T028", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T029", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T030", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T031", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T032", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과"], ["2-1-T033", "2-1", "동적 평가", "", "교재", "", "", "", "완료", "통과"], ["2-1-T034", "2-1", "동적 평가", "", "교재", "", "", "", "완료", "통과"], ["2-1-T035", "2-1", "동적 평가", "", "교재", "", "", "", "완료", "통과"], ["2-1-T036", "2-1", "동적 평가", "", "교재", "", "", "", "완료", "통과"], ["2-1-T037", "2-1", "동적 평가", "", "교재", "", "", "", "완료", "통과"], ["2-1-T038", "2-1", "동적 평가", "", "교재", "", "", "", "완료", "통과"], ["2-1-T039", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T040", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T041", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T042", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T043", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T044", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T045", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T046", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T047", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과(수정 반영: 구면 경성렌즈 눈물렌즈가 각막난시 약 90% 중화, 3D까지 교정 가능 (수치는 63쪽))"], ["2-1-T048", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T049", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T050", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T051", "2-1", "눈물렌즈·도수", "", "교재", "", "", "", "완료", "통과"], ["2-1-T052", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과"], ["2-1-T053", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과"], ["2-1-T054", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과"], ["2-1-T055", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과"], ["2-1-T056", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과"], ["2-1-T057", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과"], ["2-1-T058", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과"], ["2-1-T059", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과"], ["2-1-T060", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과"], ["2-1-T061", "2-1", "변수 변경 효과", "", "교재", "", "", "", "완료", "통과"], ["2-1-T062", "2-1", "변수 변경 효과", "", "교재", "", "", "", "완료", "통과"], ["2-1-T063", "2-1", "변수 변경 효과", "", "교재", "", "", "", "완료", "통과"], ["2-1-T064", "2-1", "변수 변경 효과", "", "교재", "", "", "", "완료", "통과(수정 반영: OZD는 어두운 조명 동공보다 최소 1~2mm 커야 함 (66쪽))"], ["2-1-T065", "2-1", "변수 변경 효과", "", "교재", "", "", "", "완료", "통과"], ["2-1-T066", "2-1", "변수 변경 효과", "", "교재", "", "", "", "완료", "통과"], ["2-1-T067", "2-1", "변수 변경 효과", "", "교재", "", "", "", "완료", "통과(수정 반영: OAD>9.0 4중커브 SCR=BCR+0.8/0.2,ICR=SCR+1.0/0.2,PCR=ICR+1.4/0.3)"], ["2-1-T068", "2-1", "변수 변경 효과", "", "교재", "", "", "", "완료", "통과"], ["2-1-T069", "2-1", "변수 변경 효과", "", "교재", "", "", "", "완료", "통과"], ["2-1-T070", "2-1", "비구면", "", "교재", "", "", "", "완료", "통과"], ["2-1-T071", "2-1", "비구면", "", "교재", "", "", "", "완료", "통과"], ["2-1-T072", "2-1", "비구면", "", "교재", "", "", "", "완료", "통과"], ["2-1-T073", "2-1", "비구면", "", "교재", "", "", "", "완료", "통과"], ["2-1-T074", "2-1", "비구면", "", "교재", "", "", "", "완료", "통과"], ["2-1-T075", "2-1", "비구면", "", "교재", "", "", "", "완료", "통과"], ["2-1-T076", "2-1", "비구면", "", "교재", "", "", "", "완료", "통과"], ["2-1-T077", "2-1", "적응", "", "교재", "", "", "", "완료", "통과"], ["2-1-T078", "2-1", "적응", "", "교재", "", "", "", "완료", "통과"], ["2-1-T079", "2-1", "적응", "", "교재", "", "", "", "완료", "통과"], ["2-1-T080", "2-1", "적응", "", "교재", "", "", "", "완료", "통과"], ["2-1-T081", "2-1", "적응", "", "교재", "", "", "", "완료", "통과(수정 반영: '불편감' 대신 '렌즈 인지감·안검 감각' 용어 권장(150쪽); 첫 수 분이 성공에 결정적(90쪽))"], ["2-1-T082", "2-1", "적응", "", "교재", "", "", "", "완료", "통과"], ["2-1-T083", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과(수정 반영)", ""], ["2-1-T084", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과", ""], ["2-1-T085", "2-1", "직경", "", "교재", "", "", "", "완료", "미사용", ""], ["2-1-T086", "2-1", "비구면", "", "교재", "", "", "", "완료", "통과", ""], ["2-1-T087", "2-1", "직경", "", "교재", "", "", "", "완료", "통과", ""], ["2-1-T088", "2-1", "직경", "", "교재", "", "", "", "완료", "통과", ""], ["2-1-T089", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과", ""], ["2-1-T090", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과", ""], ["2-1-T091", "2-1", "형광 패턴", "", "교재", "", "", "", "완료", "통과", ""], ["2-1-T092", "2-1", "렌즈 변수", "", "교재", "", "", "", "완료", "통과", ""], ["2-1-T093", "2-1", "편심 대책", "", "교재", "", "", "", "완료", "통과", ""], ["2-1-P38942659", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P27078616", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P25943051", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P32912741", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P27898516", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P36111637", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P38224567", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P30337143", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P38099579", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P32363555", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "통과(초록 수치 자동 대조)", ""], ["2-1-P34233585", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""], ["2-1-P33775383", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""], ["2-1-P33775378", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""], ["2-1-P33775377", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""], ["2-1-P28811096", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""], ["2-1-P40774861", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""], ["2-1-P37482438", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""], ["2-1-P31797430", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""], ["2-1-P37422380", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""], ["2-1-P41994237", "2-1", "논문 근거", "", "논문(초록)", "", "", "", "", "미사용", ""]], "검색": [["1-1", "역사와 발달", "(\"contact lens*\"[tiab]) AND (history[tiab] OR historical[tiab] OR \"history of medicine\"[mh])", 49, "", "", ""], ["1-2", "전안부 구조와 생리", "(\"contact lens*\"[tiab]) AND (cornea[tiab] OR \"tear film\"[tiab] OR conjunctiva*[tiab] OR \"corneal oxygen\"[tiab] OR physiology[tiab])", 160, "", "", ""], ["1-3", "전안부 검사와 예비검사", "(\"contact lens*\"[tiab]) AND (keratometr*[tiab] OR topograph*[tiab] OR \"slit lamp\"[tiab] OR \"pre-fitting\"[tiab] OR screening[tiab])", 95, "", "", ""], ["1-4", "재질과 물성", "(\"contact lens*\"[tiab]) AND (material*[tiab] OR \"silicone hydrogel\"[tiab] OR \"oxygen permeability\"[tiab] OR Dk[tiab] OR wettability[tiab] OR modulus[tiab])", 119, "", "", ""], ["1-5", "분류와 제조법", "(\"contact lens*\"[tiab]) AND (manufactur*[tiab] OR lathe[tiab] OR \"cast mould*\"[tiab] OR \"cast mold*\"[tiab] OR classification[tiab])", 41, "", "", ""], ["1-6", "변수와 디자인, 측정", "(\"contact lens*\"[tiab]) AND (\"lens design\"[tiab] OR \"base curve\"[tiab] OR \"lens parameter*\"[tiab] OR \"lens diameter\"[tiab] OR verification[tiab])", 14, "", "", ""], ["1-7", "콘택트렌즈 광학", "(\"contact lens*\"[tiab]) AND (optics[tiab] OR optical[tiab] OR aberration*[tiab] OR \"vertex distance\"[tiab] OR \"tear lens\"[tiab])", 164, "", "", ""], ["1-8", "소프트렌즈 피팅과 평가", "(\"soft contact lens*\"[tiab] OR \"hydrogel lens*\"[tiab]) AND (fit*[tiab] OR movement[tiab] OR centration[tiab])", 11, "", "", ""], ["1-9", "착용 방식과 교체 주기", "(\"contact lens*\"[tiab]) AND (\"daily disposable\"[tiab] OR \"extended wear\"[tiab] OR \"replacement schedule\"[tiab] OR \"overnight wear\"[tiab] OR \"wearing schedule\"[tiab])", 39, "", "", ""], ["1-10", "관리용품과 착용자 교육", "(\"contact lens*\"[tiab]) AND (\"care solution*\"[tiab] OR disinfect*[tiab] OR \"lens case\"[tiab] OR compliance[tiab] OR hygiene[tiab] OR \"patient education\"[tiab])", 56, "", "", ""], ["2-1", "하드(RGP) 피팅과 평가", "(\"rigid gas permeable\"[tiab] OR \"gas permeable contact\"[tiab] OR \"RGP\"[tiab] OR \"rigid contact lens*\"[tiab] OR \"rigid corneal lens*\"[tiab]) NOT (orthokeratology[tiab] OR keratoconus[tiab] OR scleral[tiab])", 41, "", "", ""], ["2-2", "토릭 렌즈", "(\"contact lens*\"[tiab]) AND (toric[tiab] OR astigmatism[tiab]) AND (fit*[tiab] OR rotation*[tiab] OR stabili*[tiab] OR correction[tiab])", 26, "", "", ""], ["2-3", "노안 교정용 렌즈", "(\"contact lens*\"[tiab]) AND (presbyop*[tiab] OR multifocal[tiab] OR monovision[tiab] OR bifocal[tiab])", 51, "", "", ""], ["2-4", "역기하·OK·근시 억제", "(orthokeratology[tiab] OR \"ortho-k\"[tiab] OR \"myopia control\"[tiab] OR \"defocus incorporated\"[tiab] OR \"dual-focus\"[tiab]) AND (lens*[tiab])", 290, "", "", ""], ["2-5", "원추각막·공막·특수 렌즈", "(\"contact lens*\"[tiab] OR \"scleral lens*\"[tiab]) AND (keratoconus[tiab] OR scleral[tiab] OR \"irregular cornea\"[tiab] OR \"corneal ectasia\"[tiab] OR bandage[tiab])", 182, "", "", ""], ["2-6", "전안부 변화와 합병증", "(\"contact lens*\"[tiab]) AND (keratitis[tiab] OR complication*[tiab] OR \"corneal infiltrat*\"[tiab] OR \"giant papillary\"[tiab] OR neovasculari*[tiab] OR hypoxia[tiab])", 204, "", "", ""], ["2-7", "문제점 해결과 정기검사", "(\"contact lens*\"[tiab]) AND (aftercare[tiab] OR \"follow-up\"[tiab] OR troubleshoot*[tiab] OR dropout[tiab] OR discontinuation[tiab])", 120, "", "", ""], ["2-8", "건조안·불편감·디지털", "(\"contact lens*\"[tiab]) AND (\"contact lens discomfort\"[tiab] OR \"dry eye\"[tiab] OR \"digital device*\"[tiab] OR \"screen time\"[tiab] OR \"computer vision\"[tiab])", 86, "", "", ""]], "개정": []}</script>
+<script>
+{
+const SID='101VsGFZO1xIYI6C4aNTrKHbwaLFxI6LS8bFJEF2eLVg';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=JSON.parse(document.getElementById('snap').textContent);
+const ST=['수집','근거','그림','예상문제','초안','교수 검토'];
+let sel='2-1';
+const col=s=>{s=String(s||'');if(s.startsWith('완료'))return'var(--fl)';if(s.includes('검토 대기'))return'var(--am)';if(/진행|검증/.test(s))return'var(--co)';return'var(--wait)'};
+function ring(st){const r=30;let o='<svg viewBox="-40 -40 80 80" width="50" height="50" aria-hidden="true">';
+ st.forEach((s,i)=>{const a0=(-90+i*60+4)*Math.PI/180,a1=(-90+i*60+56)*Math.PI/180;
+  o+=`<path d="M${(r*Math.cos(a0)).toFixed(1)} ${(r*Math.sin(a0)).toFixed(1)} A${r} ${r} 0 0 1 ${(r*Math.cos(a1)).toFixed(1)} ${(r*Math.sin(a1)).toFixed(1)}" stroke="${col(s)}" stroke-width="9" fill="none" stroke-linecap="round"/>`});
+ return o+'</svg>'}
+const kv=()=>Object.fromEntries((D.상황판||[]).map(r=>[r[0],r[1]]));
+function gates(){const k=kv(),n=x=>Number(k[x]||0);
+ const G=[['① 논문 수집','논문 대장 등록',null,'편'],['② 근거 2차 대조','근거 2차 대조 통과','근거 항목',''],['③ 그림 검증','그림 검증 통과','그림',''],['④ 예상문제 검토','예상문제 2차 검토 통과','예상문제',''],['⑤ 초안','초안 완료 장','전체 장','장'],['⑥ 교수 검토','교수 검토 완료 장','전체 장','장']];
+ document.getElementById('gates').innerHTML=G.map(([t,a,b,u])=>{const v=n(a),m=b?n(b):0,p=m?Math.round(v/m*100):100;
+  return `<div class="gate"><div class="n">${esc(t.slice(0,1))}</div><div class="t">${esc(t.slice(2))}</div><div class="v">${v}${b?`<small> / ${m}${esc(u)}</small>`:`<small> ${esc(u)}</small>`}</div><div class="bar"><i style="width:${Math.min(100,p)}%"></i></div></div>`}).join('')}
+function tiles(){const rows=D.장별||[];let h='';
+ for(const v of ['제1권 기초','제2권 심화']){h+=`<div class="vol">${esc(v)}</div><div class="tiles">`+rows.filter(r=>r[0]===v).map(r=>`<button class="tile${r[1]===sel?' on':''}" data-k="${esc(r[1])}">${ring(r.slice(4,10))}<span><span class="no">${esc(r[1])}</span><br><span class="tt">${esc(r[2])}</span><br><span class="gx">기출 ${esc(r[3])}문항</span></span></button>`).join('')+'</div>'}
+ const t=document.getElementById('tiles');t.innerHTML=h;
+ t.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{sel=b.dataset.k;tiles()}));
+ const r=rows.find(x=>x[1]===sel);const d=document.getElementById('detail');
+ d.innerHTML=r?`<b>${esc(r[1])} ${esc(r[2])}</b> · 기출 ${esc(r[3])}문항<ol>${r.slice(4,10).map((s,i)=>`<li style="background:${col(s)};color:${/대기$/.test(s||'')&&!String(s).includes('검토')?'inherit':'#fff'}">${esc(ST[i])}<br><b>${esc(s||'대기')}</b></li>`).join('')}</ol>${r[10]?`<div>${esc(r[10])}</div>`:''}${r[11]?`<div class="gx">다음: ${esc(r[11])}</div>`:''}`:''}
+const tag=s=>{s=String(s||'');const c=/승인|완료|통과/.test(s)?'ok':/대기|예정|검토/.test(s)?'wait':'';return `<span class="tag ${c}">${esc(s||'-')}</span>`};
+function lists(){const dec=(D.결정||[]).filter(r=>r[0]);const open=dec.filter(r=>/대기/.test(r[3]||''));
+ document.getElementById('decN').innerHTML=`<div class="big">${open.length}</div><p class="note" style="margin:4px 0 8px">건이 확인을 기다림 (전체 ${dec.length}건)</p>`;
+ const show=open.length?open:dec.slice(-4);
+ document.getElementById('dec').innerHTML=show.map(r=>`<li><span class="pid">${esc(r[0])}</span><span>${esc(r[1])}</span>${tag(r[3])}</li>`).join('')||'<li class="empty">없음</li>';
+ document.getElementById('res').innerHTML=(D.연구||[]).filter(r=>r[0]).map(r=>`<li><span class="pid">${esc(r[0])}</span><span>${esc(r[2])}<br><span class="gx">${esc(r[4])} · ${esc(r[5])}</span></span>${tag(r[10])}</li>`).join('')||'<li class="empty">없음</li>';
+ document.getElementById('rev').innerHTML=(D.리뷰||[]).filter(r=>r[0]).map(r=>`<li><span class="pid">${esc(r[0])}</span><span>${esc(r[2])}<br><span class="gx">${esc(r[6])}</span></span>${tag(r[9]||r[10])}</li>`).join('')||'<li class="empty">없음</li>';
+ const lg=(D.기록||[]).filter(r=>r[0]).slice(-8).reverse();
+ document.getElementById('log').innerHTML=lg.map(r=>`<li><span class="pid">${esc(String(r[0]).slice(5))}</span><span><b>${esc(r[1])}</b> ${esc(r[2])}</span>${tag(r[3])}</li>`).join('')}
+
+function flow(){const k=kv(),n=x=>Number(k[x]||0);const ev=D.근거||[];
+ const paper=ev.filter(r=>String(r[4]||'').includes('논문')).length, book=ev.filter(r=>String(r[4]||'')==='교재').length;
+ const pass=ev.filter(r=>String(r[9]||'').startsWith('통과')).length;
+ const res=(D.연구||[]).filter(r=>r[0]).length, rev=(D.리뷰||[]).filter(r=>r[0]).length;
+ const C=[['자료 출처',[['참고 교재','31권','드라이브 01_참고교재'],['논문 사이트','4곳','PubMed·Europe PMC 등'],['국가시험 기출',n('기출 분류 문항(제32~38회)')+'문항','제32~38회']]],
+  ['수집',[['선정 논문',n('논문 대장 등록')+'편','논문 대장'],['교재 근거',book+'개','원서 쪽수 기록'],['논문 근거',paper+'개','초록 기반']]],
+  ['검증 관문',[['근거 2차 대조',pass+' / '+ev.length,'통과/전체'],['그림 검증',n('그림 검증 통과')+' / '+n('그림'),'원리·교재·글자'],['예상문제 검토',n('예상문제 2차 검토 통과')+' / '+n('예상문제'),'블라인드 풀이']]],
+  ['교재',[['초안 완료',n('초안 완료 장')+' / '+n('전체 장')+'장','Word 파일'],['교수 검토 완료',n('교수 검토 완료 장')+'장','승인 후 확정']]],
+  ['연구',[['연구 제안',res+'건','09_연구제안'],['리뷰 논문',rev+'건','10_리뷰논문초안']]]];
+ const el=document.getElementById('flow');const old={};el.querySelectorAll('.node').forEach(x=>old[x.dataset.k]=x.dataset.v);
+ el.innerHTML=C.map(([h,ns])=>`<div class="fcol"><div class="fh">${esc(h)}</div>${ns.map(([a,v,s])=>`<div class="node${old[a]!==undefined&&old[a]!==String(v)?' flash':''}" data-k="${esc(a)}" data-v="${esc(v)}"><span>${esc(a)}</span><b>${esc(v)}</b><span>${esc(s)}</span>${/진행|중/.test(s)?'<i class="dot"></i>':''}</div>`).join('')}</div>`).join('');
+ const lg=(D.기록||[]).filter(r=>r[0]).slice(-5).reverse();
+ document.getElementById('feed').innerHTML=lg.map(r=>`<li><b>${esc(String(r[0]).slice(5))}</b>${esc(r[1])} · ${esc(r[2])} ${tag(r[3])}</li>`).join('');
+ const live=lg.some(r=>/진행/.test(r[3]||''));document.getElementById('clock').textContent=live?'작업 진행 중':'대기';document.getElementById('clock').className='tag '+(live?'ok':'')}
+function brain(){const svg=document.getElementById('brain');const W=svg.clientWidth||700,H=420,cx=W/2,cy=H/2;
+ const ev=(D.근거||[]).filter(r=>String(r[9]||'').startsWith('통과')||String(r[9]||'').includes('검토'));
+ const T={};ev.forEach(r=>{const k=r[2]||'기타';T[k]=(T[k]||0)+1});const ks=Object.keys(T);
+ const S=[['교재 원서',ev.filter(r=>r[4]==='교재').length],['논문 초록',ev.filter(r=>String(r[4]).includes('논문')).length]];
+ const R=Math.min(W,H)/2-56;let s='';
+ ks.forEach((k,i)=>{const a=i/ks.length*2*Math.PI-Math.PI/2,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),r=8+Math.sqrt(T[k])*5;
+  s+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="2"/>`;
+  s+=`<circle class="pulse" style="animation-delay:${(i*.3).toFixed(1)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--fl)" fill-opacity=".85"/>`;
+  const ty=y+(y<cy?-r-8:r+16);s+=`<text x="${x.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700">${esc(k)} ${T[k]}</text>`});
+ S.forEach(([k,v],i)=>{const a=(i?.25:-.75)*Math.PI,x=cx+R*.45*Math.cos(a),y=cy+R*.45*Math.sin(a);
+  s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(10+Math.sqrt(v)*3).toFixed(1)}" fill="var(--co)" fill-opacity=".2" stroke="var(--co)"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700">${esc(k)} ${v}</text>`});
+ s+=`<circle cx="${cx}" cy="${cy}" r="44" fill="var(--co)"/><text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="13" font-weight="800" style="fill:#fff">LENS-Writer</text><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="12" style="fill:#fff">근거 ${ev.length}</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s}
+new ResizeObserver(()=>brain()).observe(document.getElementById('brain'));
+
+const FILES=[['2-1','제2권 2-1장 RGP 피팅 (시험판 2판, 줄글, Word)','https://drive.google.com/file/d/1mMLG2OX0b5c9-epV5m5XlCvrf7dbS2fL/view','검토 대기'],
+ ['관제','LENS-Writer 관제판 (구글 시트)','https://docs.google.com/spreadsheets/d/101VsGFZO1xIYI6C4aNTrKHbwaLFxI6LS8bFJEF2eLVg/edit','실시간'],
+ ['폴더','콘택트렌즈학 교재 (드라이브 폴더)','https://drive.google.com/drive/folders/1BlPBymX3lkkLi-7Xm91QbeIhRjiTlTfO','']];
+function nextRun(){const now=Date.now();const k=new Date(now+9*3600e3);let t=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate(),5,13)-9*3600e3;if(t<=now)t+=86400e3;return t}
+function daily(){const q=(D.검색||[]).filter(r=>r[0]);
+ document.getElementById('daily').innerHTML=q.map(r=>{const nw=r[5]===''||r[5]==null?null:Number(r[5]);
+  return `<div class="dc"><span class="nw${nw?'':' z'}">${nw==null?'—':'+'+nw}</span><b>${esc(r[0])}</b> ${esc(r[1])}<br><span class="gx">최근 1년 ${esc(r[3])}편${r[4]?' · '+esc(r[4]):''}</span></div>`}).join('')||'<p class="empty">검색식 없음</p>';
+ const last=q.map(r=>r[4]).filter(Boolean).sort().pop();
+ document.getElementById('lastrun').textContent=last?'마지막 자동 검색 '+last:'첫 자동 검색 전';
+ const st=document.getElementById('dstate');st.textContent=last?'가동 중':'첫 실행 대기';st.className='tag '+(last?'ok':'wait');
+ const u=(D.개정||[]).filter(r=>r[0]);
+ document.getElementById('upd').innerHTML=u.slice(-6).reverse().map(r=>`<li><span class="pid">${esc(r[2])}</span><span>${esc(r[7]||r[4])}<br><span class="gx">PMID ${esc(r[3])} · ${esc(r[8])}</span></span>${tag(r[9])}</li>`).join('')||'<li class="empty">아직 없음. 매일 검색에서 교재를 보완할 논문이 나오면 여기에 쌓임.</li>';
+ document.getElementById('files').innerHTML=FILES.map(f=>`<li><span class="pid">${esc(f[0])}</span><span><a href="${esc(f[2])}" target="_blank" rel="noopener">${esc(f[1])}</a></span>${f[3]?tag(f[3]):''}</li>`).join('')}
+function tick(){const ms=nextRun()-Date.now();const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3),sec=Math.floor(ms%60e3/1e3);
+ document.getElementById('cd').textContent=`${h}시간 ${String(m).padStart(2,'0')}분 ${String(sec).padStart(2,'0')}초`}
+setInterval(tick,1000);tick();
+function draw(){document.getElementById('stamp').textContent=D.시각||'';gates();daily();tiles();lists();flow();brain()}
+draw();
+const R={상황판:'상황판!A5:B30',장별:'장별 진행!A2:L19',결정:'결정 대기!A2:E200',연구:'연구 제안 대장!A2:L200',리뷰:'리뷰 논문 대장!A2:K200',기록:'작업 기록!A2:D500',검색:'검색식!A2:G19',개정:'개정 제안!A2:K500',근거:'근거 검증!A2:K9000'};
+const csv=t=>{const o=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);o.push(r);r=[];f=''}else if(c!='\r')f+=c}
+ if(f!==''||r.length){r.push(f);o.push(r)}return o.map(x=>{while(x.length&&x[x.length-1]==='')x.pop();return x})};
+async function pull(){let ok=0;
+ for(const [k,range] of Object.entries(R)){const [sh,rg]=range.split('!');
+  try{const u=`https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(sh)}&range=${rg}&t=${Date.now()}`;
+   const res=await fetch(u,{cache:'no-store'});if(!res.ok)continue;const t=await res.text();if(t.trim().startsWith('<'))continue;
+   D[k]=csv(t);ok++}catch(e){}}
+ if(ok){D.시각=new Date().toLocaleString('ko-KR',{hour12:false});const L=document.getElementById('live');L.textContent='실시간';L.className='on';draw()}}
+pull();setInterval(pull,60000);
+}
+</script>
+</body>
+</html>
