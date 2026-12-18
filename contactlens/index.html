@@ -451,14 +451,14 @@ function brain(){const svg=document.getElementById('brain');const W=Math.max(svg
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s}
 new ResizeObserver(()=>brain()).observe(document.getElementById('brain'));new ResizeObserver(()=>lines()).observe(document.querySelector('.flowwrap'));
 
-const FILES=[['2-1','제2권 2-1장 RGP 피팅 (시험판 2.7판, 용어 검증, Word)','https://drive.google.com/file/d/1eClJ22HXK4R-kot8gyULwAPyrLret1aO/view','검토 대기'],
- ['2-2','제2권 2-2장 난시 교정용 콘택트렌즈 (시험판 1.2판, 용어 검증, Word)','https://drive.google.com/file/d/1LjLKq6VsysdM-vy459hwq9niTlpJpkXC/view','검토 대기'],
- ['2-3','제2권 2-3장 노안 교정용 콘택트렌즈 (시험판 1.1판, 용어 검증, Word)','https://drive.google.com/file/d/12BN8oEawR_89PegsBYFoYm85td_1kcxm/view','검토 대기'],
- ['2-4','제2권 2-4장 근시 억제와 각막굴절교정렌즈 (시험판 1.1판, 용어 검증, Word)','https://drive.google.com/file/d/1_l9oSJJy7_VsV5LjCLCsXmy3KjPiUIkc/view','검토 대기'],
- ['2-5','제2권 2-5장 원추각막과 특수 콘택트렌즈 (시험판 1.1판, 용어 검증, 논문 100편 근거, Word)','https://drive.google.com/file/d/1FNUmLTykGMsAQQtvMBJJu1S9QPzHTVeP/view','검토 대기'],
- ['2-6','제2권 2-6장 전안부 변화와 합병증 (시험판 1.1판, 용어 검증, 논문 157편 근거, Word)','https://drive.google.com/file/d/1UFkULrQbVuVdkBLnPL_ro2Y0yMZBw-XG/view','검토 대기'],
- ['2-7','제2권 2-7장 문제점 해결과 정기검사 (시험판 1판, 용어 검증, 논문 161편 근거, Word)','https://drive.google.com/file/d/1GvC6Q6xN81N-uAwExMztwbT02IXXzE8U/view','검토 대기'],
- ['2-8','제2권 2-8장 건성안, 렌즈 불편감, 디지털 기기 사용 (시험판 1판, 용어 검증, 논문 153편 근거, Word)','https://drive.google.com/file/d/1EYwIlRRBBdVXgeivdHeVbblx-y_-MsBD/view','검토 대기'],
+const FILES=[['2-1','제2권 2-1장 RGP 피팅 (시험판 2.8판, 용어 검증, Word)','https://drive.google.com/file/d/1uMP7k5nfMqY_6U0JdN1Q_YRk1IO_ZXg7/view','검토 대기'],
+ ['2-2','제2권 2-2장 난시 교정용 콘택트렌즈 (시험판 1.3판, 용어 검증, Word)','https://drive.google.com/file/d/1CEnwNp92PnUZSpFzklEjXWM2IqfqVoDy/view','검토 대기'],
+ ['2-3','제2권 2-3장 노안 교정용 콘택트렌즈 (시험판 1.2판, 용어 검증, Word)','https://drive.google.com/file/d/1U9blWsgcfUQ-d_0kz5K5R8sUxlW0-CuD/view','검토 대기'],
+ ['2-4','제2권 2-4장 근시 억제와 각막굴절교정렌즈 (시험판 1.2판, 용어 검증, Word)','https://drive.google.com/file/d/1ROHrwAt158U6CzCZTqWOILjmYHBkKFjV/view','검토 대기'],
+ ['2-5','제2권 2-5장 원뿔각막과 특수 콘택트렌즈 (시험판 1.2판, 용어 검증, 논문 100편 근거, Word)','https://drive.google.com/file/d/1DLc1VhTNaVY2PfYZEa3o4sW1jds-UBSW/view','검토 대기'],
+ ['2-6','제2권 2-6장 전안부 변화와 합병증 (시험판 1.2판, 용어 검증, 논문 157편 근거, Word)','https://drive.google.com/file/d/1wQTUBAlcopVfTGiH5UuIrtMN-37SJTu8/view','검토 대기'],
+ ['2-7','제2권 2-7장 문제점 해결과 정기검사 (시험판 1.1판, 용어 검증, 논문 161편 근거, Word)','https://drive.google.com/file/d/1KXPkl0dA7xbqX3YSDg8uEDpG8J4Jt0GL/view','검토 대기'],
+ ['2-8','제2권 2-8장 건성안, 렌즈 불편감, 디지털 기기 사용 (시험판 1.1판, 용어 검증, 논문 153편 근거, Word)','https://drive.google.com/file/d/1raEH28UAwevMws8uwfQoFeBYKjCUtlCG/view','검토 대기'],
  ['연구','연구 제안 001 — RGP 첫 착용 불편감과 적응 실패 예측 인자 (구글 문서)','https://docs.google.com/document/d/1OuknY5A8A-Xu6e4OrKu1ZwhtoiYB2GmqD_MkVT1_Uzc/edit','검토 대기'],
  ['연구','09_연구제안 폴더 (새 제안서가 쌓이는 곳)','https://drive.google.com/drive/folders/1VprH65SiyG0D1Q8yKrEUV_AVulcKWJgz',''],
  ['리뷰','10_리뷰논문초안 폴더 (R-001 초안 작성 예정)','https://drive.google.com/drive/folders/1WJYcWDRSRH7l76gqxFux6U2SsxgORT06','준비 중'],
