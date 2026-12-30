@@ -192,7 +192,7 @@ function doPost(e) {
   finally { try { lock.releaseLock(); } catch (x) {} }
 }
 
-// 접속코드를 바꾼 뒤에는 이 함수를 한 번 실행하고, 화면에서 새 코드로 다시 연결합니다.
+// 화면에 「다시 연결해야 합니다」라고 나올 때만 이 함수를 한 번 실행하고, 화면에서 다시 연결합니다.
 function 접속코드_다시_연결() { PropertiesService.getScriptProperties().deleteProperty('CODE'); }
 
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -403,13 +403,14 @@ let V='';
 // 전체 과목 입구에 들어 있는 잠금 설정을 읽어 같은 접속코드로 확인
 async function cfg(){const t=await(await fetch('/writer/',{cache:'no-store'})).text(),m=t.match(/const EMB=(\{[^}]*\}|null),AS0='([^']*)'/);if(!m)throw Error('cfg');if(m[1]!=='null')return JSON.parse(m[1]);const j=await(await fetch(m[2]+'?a=gate&t='+Date.now())).json();if(!j.ok)throw Error('cfg');return j}
 async function bits(code,c){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:u8(c.salt),iterations:c.it,hash:'SHA-256'},k,512))}
-async function right(c,bt){try{await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(c.iv)},await crypto.subtle.importKey('raw',bt.slice(0,32),'AES-GCM',false,['decrypt']),u8(c.wrap));return true}catch{return false}}
+async function right(c,bt){try{return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(c.iv)},await crypto.subtle.importKey('raw',bt.slice(0,32),'AES-GCM',false,['decrypt']),u8(c.wrap)))}catch{return null}}
 // 연결 스크립트에는 이 시스템 전용으로 한 번 더 바꾼 값만 보냄
-const token=async bt=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('omw:'+hex(bt.slice(32)))));
+// 접속코드를 바꿔도 그대로인 내용 열쇠로 만들어, 시트를 다시 연결하지 않아도 됨
+const token=async K=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('omw:'+hex(K))));
 async function call(o,u){const r=await fetch(u||api(),{method:'POST',body:JSON.stringify({...o,v:V})});return r.json()}
 const logout=()=>{ls.del('clw_gk');ls.del('clw_gate');location.reload()};
 async function enter(){if(!api())return setup();say('자료를 불러오는 중입니다.');let j;try{j=await call({a:'read'})}catch{return say('시트에 연결하지 못했습니다. 잠시 뒤 다시 확인을 눌러 주십시오.')}
- if(!j.ok){if(j.why==='pair')return setup();return say(j.why==='code'?'접속코드가 바뀐 것 같습니다. 연결 스크립트에서 「접속코드_다시_연결」을 한 번 실행한 뒤 다시 들어와 주십시오.':'시트를 읽지 못했습니다. 잠시 뒤 다시 확인을 눌러 주십시오.')}
+ if(!j.ok){if(j.why==='pair')return setup();return say(j.why==='code'?'잠금 방식이 바뀌어 다시 연결해야 합니다. 연결 스크립트에서 「접속코드_다시_연결」을 한 번 실행한 뒤 다시 들어와 주십시오.':'시트를 읽지 못했습니다. 잠시 뒤 다시 확인을 눌러 주십시오.')}
  start(j)}
 function start(first){const W=[];let last=first.data;
  const D={시각:new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})};
@@ -429,10 +430,10 @@ function setup(){say('');const g=q('gb');g.className='g w';g.innerHTML=`<h1>시�
  if(api())q('au').value=api();
  q('cp').onclick=async()=>{const c=q('gs').textContent.trim();try{await navigator.clipboard.writeText(c);q('cp').textContent='복사했습니다'}catch{const t=q('ct');t.hidden=false;t.value=c;t.select()}};
  q('ab').onclick=async()=>{const u=q('au').value.trim();if(!okUrl(u))return say('주소 형식이 다릅니다. /exec로 끝나는 웹 앱 URL을 붙여 넣어 주십시오.');q('ab').disabled=true;say('연결하는 중입니다.');
-  try{const j=await call({a:'pair'},u);if(!j.ok)throw Error(j.why);ls.set('omw_api',u);await enter()}catch(e){say(e.message==='code'?'이미 다른 접속코드로 연결되어 있습니다. 편집기에서 「접속코드_다시_연결」을 한 번 실행한 뒤 다시 눌러 주십시오.':'연결하지 못했습니다. 3단계의 액세스 권한이 「모든 사용자」인지, 4단계 허용을 마쳤는지 확인해 주십시오.');if(q('ab'))q('ab').disabled=false}}}
+  try{const j=await call({a:'pair'},u);if(!j.ok)throw Error(j.why);ls.set('omw_api',u);await enter()}catch(e){say(e.message==='code'?'이미 다른 열쇠로 연결되어 있습니다. 편집기에서 「접속코드_다시_연결」을 한 번 실행한 뒤 다시 눌러 주십시오.':'연결하지 못했습니다. 3단계의 액세스 권한이 「모든 사용자」인지, 4단계 허용을 마쳤는지 확인해 주십시오.');if(q('ab'))q('ab').disabled=false}}}
 q('gf0').onsubmit=async e=>{e.preventDefault();const code=q('gc').value.trim(),b=e.target.querySelector('button');if(!code)return;b.disabled=true;say('확인하는 중입니다.');
- try{const c=await cfg(),bt=await bits(code,c);if(!await right(c,bt))say('접속코드가 맞지 않습니다.');else{V=await token(bt);if(q('gr').checked)ls.set('clw_gk',JSON.stringify({s:c.salt,b:b64(bt)}));await enter()}}catch{say('잠시 연결이 안 됩니다. 조금 뒤 다시 눌러 주십시오.')}b.disabled=false};
-(async()=>{let r;try{r=JSON.parse(ls.get('clw_gk'))}catch{}if(!r)return;try{const c=await cfg(),bt=u8(r.b);if(r.s!==c.salt||!await right(c,bt))return;V=await token(bt);await enter()}catch{say('')}})();
+ try{const c=await cfg(),bt=await bits(code,c),K=await right(c,bt);if(!K)say('접속코드가 맞지 않습니다.');else{V=await token(K);if(q('gr').checked)ls.set('clw_gk',JSON.stringify({s:c.salt,b:b64(bt)}));await enter()}}catch{say('잠시 연결이 안 됩니다. 조금 뒤 다시 눌러 주십시오.')}b.disabled=false};
+(async()=>{let r;try{r=JSON.parse(ls.get('clw_gk'))}catch{}if(!r)return;try{const c=await cfg(),bt=u8(r.b);if(r.s!==c.salt)return;const K=await right(c,bt);if(!K)return;V=await token(K);await enter()}catch{say('')}})();
 }
 </script>
 </body></html>
