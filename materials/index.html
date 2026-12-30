@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>안경재료학 Writer</title>
+<title>OPHTHALMIC MATERIALS Writer</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
@@ -9,7 +9,7 @@
 html{scroll-padding-top:64px}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 h1,h2,.num{font-family:'Do Hyeon','IBM Plex Sans KR',sans-serif;font-weight:400;line-height:1.1;margin:0}
-h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}h3{margin:0;font-size:17px}
+h1{font-size:clamp(29px,4.4vw,50px)}h1 small{font-size:.42em;white-space:nowrap;margin-left:.3em}h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}h3{margin:0;font-size:17px}
 p{margin:0}ul,ol{margin:0;padding:0;list-style:none}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -99,20 +99,20 @@ dialog{border:0;border-radius:22px;padding:0;width:min(720px,calc(100vw - 24px))
 <style>
 #gate{min-height:100vh;background:var(--y);display:grid;place-items:center;padding:24px 16px}
 #gate .g{background:#fff;border-radius:22px;padding:28px 26px;width:min(420px,100%)}#gate .g.w{width:min(720px,100%)}
-#gate h1{font-size:36px;margin:12px 0 6px}#gate p{color:var(--mut)}#gate form{display:grid;gap:12px;margin-top:18px}
+#gate h1{font-size:30px;margin:12px 0 8px}#gate h1 small{display:block;font-size:17px;margin:6px 0 0}#gate p{color:var(--mut)}#gate form{display:grid;gap:12px;margin-top:18px}
 #gate input:not([type=checkbox]){width:100%;border:2px solid var(--ink);border-radius:12px;padding:11px 13px;font-size:16px;background:#fff}
 #gate .ck{display:flex;gap:8px;align-items:center;min-height:36px}#gate .lk{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:12px}#gate .lk a{color:var(--ink)}
 #gate ol{list-style:decimal;padding-left:24px;display:grid;gap:14px;margin:16px 0}#gate ol .b{margin-top:6px}#gm{min-height:24px;margin-top:10px;font-weight:600;color:var(--red)}
 </style>
 <div id="gate"><div class="g" id="gb">
 <svg width="120" height="52" viewBox="0 0 120 52" aria-hidden="true"><g fill="#cfe9f5" stroke="#7a3d12" stroke-width="7"><path d="M8 16q0-10 20-10t22 12-8 26-20 2T8 16zM112 16q0-10-20-10T70 18t8 26 20 2 14-30z"/><path d="M50 18q10-9 20 0" fill="none"/></g></svg>
-<h1>안경재료학 Writer</h1><p>다른 과목의 Writer와 같은 접속코드를 쓰십시오.</p>
+<h1>OPHTHALMIC MATERIALS Writer<small>안경재료학</small></h1><p>다른 과목의 Writer와 같은 접속코드를 쓰십시오.</p>
 <form id="gf0" autocomplete="off"><label for="gc">접속코드</label><input id="gc" type="password" autocomplete="current-password"><label class="ck"><input type="checkbox" id="gr" checked> 이 기기에서 로그인 유지</label><button class="b p" type="submit">확인</button></form>
 <div class="lk"><a href="/writer/">전체 과목</a></div></div><div id="gm" role="status"></div></div>
 <div id="app" hidden>
 <nav><div class="l"><a href="#hero">조립대</a><a href="#s-rv">검토함</a><a href="#s-flow">흐름</a><a href="#s-gate">검증</a><a href="#s-q">논문 검색</a><a href="#s-ch">장별 진행</a><a href="#bw">두뇌</a><a href="#s-res">연구</a><a href="/writer/">전체 과목</a></div><button id="todo" type="button">할 일</button></nav>
 <section class="band" id="hero"><div class="in">
- <div class="hd"><div><h1>안경재료학 Writer</h1><p>한 단계가 끝날 때마다 안경 부품이 하나씩 채워집니다.</p></div><div class="r"><div id="mode">불러오는 중</div><span id="live">기록본</span> · <span id="stamp"></span></div></div>
+ <div class="hd"><div><h1>OPHTHALMIC MATERIALS Writer <small>안경재료학</small></h1><p>한 단계가 끝날 때마다 안경 부품이 하나씩 채워집니다.</p></div><div class="r"><div id="mode">불러오는 중</div><span id="live">기록본</span> · <span id="stamp"></span></div></div>
  <div class="desk"><div class="chs" id="c1"></div>
   <div class="mid"><svg id="tray" viewBox="0 0 1000 540" role="img" aria-label="집필 12단계를 안경 부품으로 나타낸 그림"></svg>
    <div class="step"><span class="num" id="sn"></span><div><h3 id="stt"></h3><p id="std"></p></div><div class="ar"><button id="up" type="button" aria-label="이전 단계">◀</button><button id="dn" type="button" aria-label="다음 단계">▶</button></div></div>
