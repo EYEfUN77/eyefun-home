@@ -70,7 +70,7 @@ const sha=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().en
 async function bits(code,salt,it){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:u8(salt),iterations:it,hash:'SHA-256'},km,512))}
 async function aes(raw,use){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,[use])}
-async function unwrap(cfg,bt){const K=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(cfg.iv)},await aes(bt.slice(0,32),'decrypt'),u8(cfg.wrap)));return K}
+async function unwrap(cfg,bt){const K=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(cfg.iv)},await aes(bt.slice(0,32),'decrypt'),u8(cfg.wrap)));window.__omwBt=bt;return K}
 async function openWith(K){window.__omwK=K;const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(CIV)},await aes(K,'decrypt'),u8(CT));return new TextDecoder().decode(pt).replace('</body>',()=>'<script src="/materials/hub-card.js"><\/script></body>')}
 function show(h){if(document.readyState!=='complete'){addEventListener('load',()=>show(h),{once:true});return}document.open();document.write(h);document.close()}
 let CFG=null;

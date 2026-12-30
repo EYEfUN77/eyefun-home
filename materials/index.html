@@ -97,12 +97,12 @@ dialog{border:0;border-radius:22px;padding:0;width:min(720px,calc(100vw - 24px))
 </style></head>
 <body>
 <style>
-#gate{min-height:100vh;background:var(--y);display:grid;place-items:center;padding:24px 16px}
+#gate{min-height:100vh;background:var(--y);display:grid;place-items:center;align-content:center;gap:12px;padding:24px 16px}
 #gate .g{background:#fff;border-radius:22px;padding:28px 26px;width:min(420px,100%)}#gate .g.w{width:min(720px,100%)}
 #gate h1{font-size:30px;margin:12px 0 8px}#gate h1 small{display:block;font-size:17px;margin:6px 0 0}#gate p{color:var(--mut)}#gate form{display:grid;gap:12px;margin-top:18px}
 #gate input:not([type=checkbox]){width:100%;border:2px solid var(--ink);border-radius:12px;padding:11px 13px;font-size:16px;background:#fff}
 #gate .ck{display:flex;gap:8px;align-items:center;min-height:36px}#gate .lk{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:12px}#gate .lk a{color:var(--ink)}
-#gate ol{list-style:decimal;padding-left:24px;display:grid;gap:14px;margin:16px 0}#gate ol .b{margin-top:6px}#gm{min-height:24px;margin-top:10px;font-weight:600;color:var(--red)}
+#gate ol{list-style:decimal;padding-left:24px;display:grid;gap:14px;margin:16px 0}#gate ol .b{margin-top:6px}#gm{box-sizing:border-box;width:min(420px,100%);background:#fff;border-radius:14px;padding:12px 18px;font-weight:600;color:var(--red);word-break:keep-all}#gm:empty{display:none}.g.w+#gm{width:min(720px,100%)}
 </style>
 <div id="gate"><div class="g" id="gb">
 <svg width="120" height="52" viewBox="0 0 120 52" aria-hidden="true"><g fill="#cfe9f5" stroke="#7a3d12" stroke-width="7"><path d="M8 16q0-10 20-10t22 12-8 26-20 2T8 16zM112 16q0-10-20-10T70 18t8 26 20 2 14-30z"/><path d="M50 18q10-9 20 0" fill="none"/></g></svg>
@@ -192,7 +192,7 @@ function doPost(e) {
   finally { try { lock.releaseLock(); } catch (x) {} }
 }
 
-// 화면에 「다시 연결해야 합니다」라고 나올 때만 이 함수를 한 번 실행하고, 화면에서 다시 연결합니다.
+// 화면에 「시트 다시 연결하기」가 나올 때만 이 함수를 한 번 실행하고, 화면의 단추를 누릅니다.
 function 접속코드_다시_연결() { PropertiesService.getScriptProperties().deleteProperty('CODE'); }
 
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -408,10 +408,14 @@ async function right(c,bt){try{return new Uint8Array(await crypto.subtle.decrypt
 // 접속코드를 바꿔도 그대로인 내용 열쇠로 만들어, 시트를 다시 연결하지 않아도 됨
 const token=async K=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('omw:'+hex(K))));
 async function call(o,u){const r=await fetch(u||api(),{method:'POST',body:JSON.stringify({...o,v:V})});return r.json()}
-const logout=()=>{ls.del('clw_gk');ls.del('clw_gate');location.reload()};
-async function enter(){if(!api())return setup();say('자료를 불러오는 중입니다.');let j;try{j=await call({a:'read'})}catch{return say('시트에 연결하지 못했습니다. 잠시 뒤 다시 확인을 눌러 주십시오.')}
- if(!j.ok){if(j.why==='pair')return setup();return say(j.why==='code'?'잠금 방식이 바뀌어 다시 연결해야 합니다. 연결 스크립트에서 「접속코드_다시_연결」을 한 번 실행한 뒤 다시 들어와 주십시오.':'시트를 읽지 못했습니다. 잠시 뒤 다시 확인을 눌러 주십시오.')}
- start(j)}
+const logout=()=>{ls.del('clw_gk');ls.del('clw_gate');ls.del('omw_v');location.reload()};
+// 시트에 등록된 값: 내용 열쇠로 만든 값(지금 방식), 접속코드로 만든 값(처음 방식), 이 기기에서 통했던 값 순서로 확인
+let VS=[],VK='';
+async function keys(K,bt){VK=await token(K);VS=[...new Set([VK,await token(bt.slice(32)),ls.get('omw_v')])].filter(x=>/^[0-9a-f]{64}$/.test(x||''))}
+async function enter(){if(!api())return setup();say('자료를 불러오는 중입니다.');let j;
+ for(const v of VS){V=v;try{j=await call({a:'read'})}catch{return say('시트에 연결하지 못했습니다. 잠시 뒤 다시 확인을 눌러 주십시오.')}if(j.ok||j.why!=='code')break}
+ if(!j.ok){V=VK;if(j.why==='pair')return setup();if(j.why==='code')return again();return say('시트를 읽지 못했습니다. 잠시 뒤 다시 확인을 눌러 주십시오.')}
+ if(ls.get('clw_gk'))ls.set('omw_v',V);start(j)}
 function start(first){const W=[];let last=first.data;
  const D={시각:new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})};
  q('snap').textContent=JSON.stringify(D);
@@ -430,10 +434,16 @@ function setup(){say('');const g=q('gb');g.className='g w';g.innerHTML=`<h1>시�
  if(api())q('au').value=api();
  q('cp').onclick=async()=>{const c=q('gs').textContent.trim();try{await navigator.clipboard.writeText(c);q('cp').textContent='복사했습니다'}catch{const t=q('ct');t.hidden=false;t.value=c;t.select()}};
  q('ab').onclick=async()=>{const u=q('au').value.trim();if(!okUrl(u))return say('주소 형식이 다릅니다. /exec로 끝나는 웹 앱 URL을 붙여 넣어 주십시오.');q('ab').disabled=true;say('연결하는 중입니다.');
-  try{const j=await call({a:'pair'},u);if(!j.ok)throw Error(j.why);ls.set('omw_api',u);await enter()}catch(e){say(e.message==='code'?'이미 다른 열쇠로 연결되어 있습니다. 편집기에서 「접속코드_다시_연결」을 한 번 실행한 뒤 다시 눌러 주십시오.':'연결하지 못했습니다. 3단계의 액세스 권한이 「모든 사용자」인지, 4단계 허용을 마쳤는지 확인해 주십시오.');if(q('ab'))q('ab').disabled=false}}}
+  try{V=VK;const j=await call({a:'pair'},u);if(!j.ok&&j.why!=='code')throw Error(j.why);ls.set('omw_api',u);await enter()}catch{say('연결하지 못했습니다. 3단계의 액세스 권한이 「모든 사용자」인지, 4단계 허용을 마쳤는지 확인해 주십시오.');if(q('ab'))q('ab').disabled=false}}}
+function again(){say('');const g=q('gb');g.className='g w';g.innerHTML=`<h1>시트 다시 연결하기</h1><p>접속코드는 맞습니다. 다만 시트에 예전 연결 정보가 남아 있어 한 번 지워야 합니다. 약 1분 걸립니다.</p><ol>
+<li>구글 드라이브에서 <b>안경재료학 「장별 진행표」 시트</b>를 열고, 위쪽 메뉴에서 <b>확장 프로그램 → Apps Script</b>를 누르십시오. 코드가 보이는 새 탭이 열립니다.</li>
+<li>코드 바로 위 줄에 「실행」, 「디버그」와 함수 이름이 적힌 칸이 있습니다. 그 칸을 눌러 <b>접속코드_다시_연결</b>을 고르십시오.</li>
+<li>왼쪽의 <b>실행</b>을 누르십시오. 권한을 묻는 창이 나오면 <b>권한 검토 → 계정 선택 → 고급 → 이동 → 허용</b>을 차례로 누르십시오.</li>
+<li>아래쪽 「실행 로그」에 <b>실행이 완료됨</b>이라고 나오면 이 화면으로 돌아와 아래 단추를 누르십시오.</li></ol><button type="button" class="b r" id="ag">다시 연결하기</button>`;
+ q('ag').onclick=async()=>{const b=q('ag');b.disabled=true;say('연결하는 중입니다.');try{V=VK;const j=await call({a:'pair'});if(j.ok)return await enter();say('아직 예전 연결 정보가 남아 있습니다. 2단계에서 「접속코드_다시_연결」을 골랐는지, 4단계의 「실행이 완료됨」이 나왔는지 확인해 주십시오.')}catch{say('시트에 연결하지 못했습니다. 잠시 뒤 다시 눌러 주십시오.')}b.disabled=false}}
 q('gf0').onsubmit=async e=>{e.preventDefault();const code=q('gc').value.trim(),b=e.target.querySelector('button');if(!code)return;b.disabled=true;say('확인하는 중입니다.');
- try{const c=await cfg(),bt=await bits(code,c),K=await right(c,bt);if(!K)say('접속코드가 맞지 않습니다.');else{V=await token(K);if(q('gr').checked)ls.set('clw_gk',JSON.stringify({s:c.salt,b:b64(bt)}));await enter()}}catch{say('잠시 연결이 안 됩니다. 조금 뒤 다시 눌러 주십시오.')}b.disabled=false};
-(async()=>{let r;try{r=JSON.parse(ls.get('clw_gk'))}catch{}if(!r)return;try{const c=await cfg(),bt=u8(r.b);if(r.s!==c.salt)return;const K=await right(c,bt);if(!K)return;V=await token(K);await enter()}catch{say('')}})();
+ try{const c=await cfg(),bt=await bits(code,c),K=await right(c,bt);if(!K)say('접속코드가 맞지 않습니다.');else{await keys(K,bt);if(q('gr').checked)ls.set('clw_gk',JSON.stringify({s:c.salt,b:b64(bt)}));await enter()}}catch{say('잠시 연결이 안 됩니다. 조금 뒤 다시 눌러 주십시오.')}b.disabled=false};
+(async()=>{let r;try{r=JSON.parse(ls.get('clw_gk'))}catch{}if(!r)return;try{const c=await cfg(),bt=u8(r.b);if(r.s!==c.salt)return;const K=await right(c,bt);if(!K)return;await keys(K,bt);await enter()}catch{say('')}})();
 }
 </script>
 </body></html>

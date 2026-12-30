@@ -13,8 +13,14 @@
     if (!api) return { off: true };
     try {
       // 접속코드를 바꿔도 그대로인 내용 열쇠로 만들어, 시트를 다시 연결하지 않아도 됨
-      const v = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('omw:' + hex(window.__omwK))));
-      const j = await (await fetch(api, { method: 'POST', body: JSON.stringify({ a: 'read', v }) })).json();
+      // 처음 방식(접속코드로 만든 값)으로 연결된 시트도 읽을 수 있게 차례로 확인
+      const token = async a => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('omw:' + hex(a))));
+      const tries = [await token(window.__omwK), window.__omwBt && await token(window.__omwBt.slice(32)), get('omw_v')];
+      let j;
+      for (const v of new Set(tries.filter(Boolean))) {
+        j = await (await fetch(api, { method: 'POST', body: JSON.stringify({ a: 'read', v }) })).json();
+        if (j.ok || j.why !== 'code') break;
+      }
       if (!j.ok) return j.why === 'pair' ? { off: true } : { err: true };
       const decided = j.data['검토 결정!A2:K1000'] || [];
       const rows = (j.data['A2:I40'] || []).filter(r => /^\d+$/.test(String(r[0]).trim())).map(r => {
