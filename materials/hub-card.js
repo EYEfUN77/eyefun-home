@@ -12,9 +12,8 @@
     const api = okUrl(API) ? API : okUrl(get('omw_api')) ? get('omw_api') : '';
     if (!api) return { off: true };
     try {
-      let bt = window.__omwBt;
-      if (!bt) bt = Uint8Array.from(atob(JSON.parse(get('clw_gk')).b), c => c.charCodeAt(0));
-      const v = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('omw:' + hex(bt.slice(32)))));
+      // 접속코드를 바꿔도 그대로인 내용 열쇠로 만들어, 시트를 다시 연결하지 않아도 됨
+      const v = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('omw:' + hex(window.__omwK))));
       const j = await (await fetch(api, { method: 'POST', body: JSON.stringify({ a: 'read', v }) })).json();
       if (!j.ok) return j.why === 'pair' ? { off: true } : { err: true };
       const decided = j.data['검토 결정!A2:K1000'] || [];
