@@ -34,10 +34,10 @@
 
   function card() {
     const s = state || {}, ok = s.n !== undefined, p = ok ? s.p : 0, L = 2 * Math.PI * 26;
-    const note = ok ? (s.run.length ? '작업 중: ' + s.run.join(', ') : '지금 작업 중인 장 없음') : s.off ? '시트를 연결하면 진행 상황이 보입니다.' : s.err ? '시트를 읽지 못했습니다.' : '불러오는 중';
-    return `<a class="card${ok && s.rev ? ' blink' : ''}" id="omwCard" href="/materials/"><div class="top"><svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(140,165,255,.15)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${COLOR}" stroke-width="7" ${p ? 'stroke-linecap="round"' : ''} stroke-dasharray="${L * p} ${L}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="#e9eefc" font-size="15" font-weight="800">${ok ? Math.round(p * 100) + '%' : '—'}</text></svg><div style="min-width:0"><h3>안경재료학</h3><div class="en">OPHTHALMIC MATERIALS Writer</div></div></div>
+    const note = ok ? (s.run.length ? '작업 중: ' + s.run.join(', ') : '지금 작업 중인 장 없음') : s.off ? '진행 상황과 승인은 Writer 화면에서 봅니다.' : s.err ? '시트를 읽지 못했습니다.' : '불러오는 중';
+    return `<a class="card${ok && s.rev ? ' blink' : ''}" id="omwCard" href="${s.off ? 'https://claude.ai/artifact/1TZsVoWcfdvmRY1arEAv6h" target="_blank" rel="noopener' : '/materials/'}"><div class="top"><svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(140,165,255,.15)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${COLOR}" stroke-width="7" ${p ? 'stroke-linecap="round"' : ''} stroke-dasharray="${L * p} ${L}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="#e9eefc" font-size="15" font-weight="800">${ok ? Math.round(p * 100) + '%' : '—'}</text></svg><div style="min-width:0"><h3>안경재료학</h3><div class="en">OPHTHALMIC MATERIALS Writer</div></div></div>
 <div class="st"><div><b>${ok ? s.n : CHAPTERS}</b><span>전체 장</span></div><div><b>${ok ? s.done : '—'}</b><span>초안 완성</span></div><div class="${ok && s.rev ? 'hot' : ''}"><b>${ok ? s.rev : '—'}</b><span>검토 대기</span></div></div>
-<div class="now" title="${esc(note)}">${esc(note)}</div><span class="go">${s.off ? '시트 연결하기' : '관측소 열기'} →</span></a>`;
+<div class="now" title="${esc(note)}">${esc(note)}</div><span class="go">${s.off ? 'Writer 화면 열기' : '관측소 열기'} →</span></a>`;
   }
 
   function put() {
